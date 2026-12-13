@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { cellName, linkTargetName } from '@/engine/grid'
+import { cellName, linkTargetName, position } from '@/engine/grid'
+import { sceneSpots } from '@/engine/landmarks'
 import { nearbyPeople } from '@/engine/population'
 import { shopTitle } from '@/engine/shopNames'
 import { shopPlace, shopTypeForCell } from '@/engine/trade'
@@ -54,6 +55,10 @@ const place = computed(() => {
   if (area.value.kind === 'home') return { verb: '查看', name: '房屋' }
   const k = cell.value?.kind
   if (cell.value?.storyNode) return { verb: '查看', name: '任務點' }
+  // 地標內部的場景格（地圖上的愛心）是地板：一樣打開設施面板（玩家回報：手機站在愛心上沒有互動按鈕）
+  const p = position(s.value)
+  const spot = sceneSpots(s.value).get(`${p.x},${p.y}`)
+  if (spot && (!k || PLAIN.has(k))) return { verb: '查看', name: spot }
   if (!k || PLAIN.has(k)) return null
   const shop = k === 'inn' ? 'inn' : shopTypeForCell(k)
   const name = (shop && shopTitle(shopPlace(s.value).id, shop)?.name) || cellName(k) || '這裡'
